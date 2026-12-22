@@ -27,13 +27,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Ular Tangga">
 <link rel="preload" href="/fonts/gaegu-latin-700.woff2" as="font" type="font/woff2" crossorigin>
-<script type="importmap">
-{
-  "imports": {
-    "three": "./vendor/three@0.160.0/three.module.min.js"
-  }
-}
-</script>
+<link rel="modulepreload" href="/vendor/three@0.160.0/three.module.min.js">
 <style>
 @font-face { font-family: 'Gaegu'; font-weight: 400; font-style: normal; font-display: swap; src: url(/fonts/gaegu-latin-400.woff2) format('woff2'); }
 @font-face { font-family: 'Gaegu'; font-weight: 700; font-style: normal; font-display: swap; src: url(/fonts/gaegu-latin-700.woff2) format('woff2'); }
@@ -54,6 +48,7 @@
   --leaf: #6f9a4a;
   --on-accent: #fff8ea;
   --hand: 'Gaegu', 'Comic Sans MS', 'Chalkboard SE', 'Marker Felt', cursive;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .2 0 0 0 0 .12 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   color-scheme: light;
   box-sizing: border-box;
   padding-top: env(safe-area-inset-top, 0px);
@@ -105,7 +100,7 @@ body {
 .card {
   position: relative;
   background-color: var(--paper);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .2 0 0 0 0 .12 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-image: var(--grain);
   border: 2.5px solid var(--ink);
   border-radius: 22px 15px 26px 14px / 14px 24px 16px 26px;
   box-shadow: 4px 5px 0 var(--shadow);
@@ -126,6 +121,9 @@ body {
 .btn:active { transform: translate(2px, 3px); box-shadow: 1px 1px 0 var(--shadow); }
 .btn.primary { background: var(--terracotta-deep); color: var(--on-accent); }
 .btn.teal { background: var(--teal-deep); color: var(--on-accent); }
+.btn.ask { background: var(--mustard); color: #3a2a20; }
+.ask-note { flex: 1 0 100%; margin: 0; font-size: 1.05rem; font-weight: 700; line-height: 1.15; text-align: right; text-wrap: balance; }
+.stack .ask-note { text-align: left; }
 button:focus-visible, input:focus-visible + span, a:focus-visible { outline: 3px dashed var(--teal); outline-offset: 3px; }
 .pointer button:focus-visible, .pointer input:focus-visible + span, .pointer a:focus-visible { outline: none; } /* the game moves the focus itself; the ring is for people on a keyboard */
 
@@ -133,10 +131,11 @@ button:focus-visible, input:focus-visible + span, a:focus-visible { outline: 3px
 .screen {
   position: fixed; inset: 0; z-index: 30;
   display: none; overflow-y: auto;
-  padding: calc(env(safe-area-inset-top, 0px) + 18px) 14px calc(env(safe-area-inset-bottom, 0px) + 18px);
   background: var(--scrim);
 }
 .screen.show { display: flex; }
+.screen { scroll-padding: 16px 0 150px; } /* tabbing to a control never leaves it behind the buttons at the bottom */
+body.compact .screen { scroll-padding-bottom: 86px; }
 .screen > .card { margin: auto; width: 100%; padding: 18px 20px 20px; }
 .screen h2 { font-size: 2rem; margin: 0 0 0.4rem; line-height: 1; }
 
@@ -149,12 +148,12 @@ button:focus-visible, input:focus-visible + span, a:focus-visible { outline: 3px
 .menu-card { max-width: 470px; transform: rotate(-0.6deg); }
 .title {
   margin: 0; font-size: clamp(2.3rem, 13vw, 4.3rem); line-height: 0.9; font-weight: 700;
-  letter-spacing: 0.01em; display: flex; flex-wrap: wrap; gap: 0 0.04em;
+  letter-spacing: 0.01em; display: flex; flex-wrap: wrap; gap: 0 0.36em;
 }
+.title .wd { display: inline-flex; gap: 0.04em; } /* a word never breaks in the middle */
 .title .ch { display: inline-block; }
-.title .gap { width: 0.32em; }
 .title-wrap { position: relative; padding-bottom: 6px; margin-bottom: 4px; }
-.title-wrap svg { position: absolute; left: 0; bottom: -4px; width: 210px; height: 22px; }
+.title-wrap svg { position: absolute; left: 0; bottom: -4px; width: 210px; max-width: 100%; height: 22px; }
 .tagline { margin: 6px 0 14px; color: var(--muted); font-size: 1.15rem; }
 .field { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 10px 0; flex-wrap: wrap; }
 .field-label { font-weight: 700; font-size: 1.2rem; }
@@ -184,7 +183,12 @@ button:focus-visible, input:focus-visible + span, a:focus-visible { outline: 3px
 .pick button[aria-pressed="true"]:disabled { opacity: 1; }
 .pick.bot button:not([aria-pressed="true"]) { display: none; }
 .menu-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; margin-top: 14px; }
+/* the buttons at the end of a card stay in reach while the rest of it scrolls behind them */
+.screen .menu-actions { position: sticky; bottom: calc(-4px - var(--pad-b)); z-index: 2; margin: 4px -14px 0; padding: 10px 14px calc(env(safe-area-inset-bottom, 0px) + 14px); background: var(--paper) var(--grain); }
+.screen .menu-actions::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 12px; background: inherit; -webkit-mask-image: linear-gradient(transparent, #000); mask-image: linear-gradient(transparent, #000); pointer-events: none; }
+.screen .menu-actions:last-child { margin-bottom: -14px; }
 .toggles { display: flex; gap: 6px 14px; flex-wrap: wrap; margin-top: 14px; font-size: 1.05rem; }
+.menu-actions + .toggles { margin-top: 0; }
 .tog { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
 .tog input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .tog span::before {
@@ -204,11 +208,13 @@ button:focus-visible, input:focus-visible + span, a:focus-visible { outline: 3px
 .small-card { max-width: 340px; transform: rotate(-0.8deg); }
 .stack { display: grid; gap: 10px; margin: 12px 0 4px; }
 .over-card { max-width: 380px; text-align: center; transform: rotate(0.6deg); }
+#over:focus { outline: none; } /* the card itself takes the focus, so that a space bar still held down does not press "Main Lagi" */
 #winnerImg { width: 120px; height: 120px; margin: -10px auto 0; display: block; }
 .standings { text-align: left; margin: 8px auto 4px; padding-left: 1.6em; max-width: 260px; font-size: 1.2rem; }
 .standings li { margin: 3px 0; }
 .standings li span { float: right; font-weight: 700; }
 .over-card .menu-actions { justify-content: center; }
+.how-card .menu-actions { justify-content: flex-start; }
 
 /* ---------- HUD ---------- */
 #hud {
@@ -306,6 +312,9 @@ button:focus-visible, input:focus-visible + span, a:focus-visible { outline: 3px
   .pick button { width: 46px; height: 46px; }
 }
 @media (max-width: 420px) {
+  #menu .menu-actions { gap: 8px; }
+  #menu .menu-actions .btn { font-size: 1.08rem; padding: 0.46em 0.8em 0.4em; }
+  #menu #startBtn { flex: 1 0 100%; font-size: 1.3rem; }
   #hud { padding: calc(env(safe-area-inset-top, 0px) + 12px) 10px 0; gap: 5px; }
   #chips { gap: 4px; }
   .chip { padding: 1px 6px 1px 1px; }
@@ -327,7 +336,7 @@ button:focus-visible, input:focus-visible + span, a:focus-visible { outline: 3px
   .icon-btn { width: 31px; height: 31px; }
   .icon-btn svg { width: 18px; height: 18px; }
 }
-.screen { padding-left: calc(env(safe-area-inset-left, 0px) + 14px); padding-right: calc(env(safe-area-inset-right, 0px) + 14px); }
+.screen { --pad-b: calc(env(safe-area-inset-bottom, 0px) + 18px); padding: calc(env(safe-area-inset-top, 0px) + 18px) calc(env(safe-area-inset-right, 0px) + 14px) var(--pad-b) calc(env(safe-area-inset-left, 0px) + 14px); }
 #veil { position: fixed; inset: 0; z-index: 5; pointer-events: none; opacity: 0; transition: opacity 0.22s ease; background-color: var(--bg); }
 #veil.on { opacity: 1; }
 #bubble { display: flex; align-items: center; gap: 6px; }
@@ -379,7 +388,7 @@ body.compact #rollBtn { width: 106px; height: 106px; font-size: 1.55rem; right: 
 body.compact #rollBtn small { font-size: 0.78rem; max-width: 86px; }
 body.compact #banner { font-size: 1.15rem; }
 body.compact #bubble { font-size: 1.05rem; padding: 5px 10px 4px; }
-body.compact .screen { padding-top: calc(env(safe-area-inset-top, 0px) + 8px); padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 8px); }
+body.compact .screen { --pad-b: calc(env(safe-area-inset-bottom, 0px) + 8px); padding-top: calc(env(safe-area-inset-top, 0px) + 8px); }
 body.compact .screen > .card { padding: 12px 16px 14px; }
 body.compact .title { font-size: 2.5rem; }
 body.compact .tagline { margin: 4px 0 6px; font-size: 1rem; }
@@ -388,17 +397,20 @@ body.compact .field-label { font-size: 1.05rem; }
 body.compact .slots { margin: 6px 0 4px; gap: 5px; }
 body.compact .slot { padding: 4px 6px; }
 body.compact .pick button { width: 40px; height: 40px; }
-body.compact .menu-actions { margin-top: 8px; }
-body.compact .toggles { margin-top: 8px; font-size: 0.95rem; gap: 4px 12px; }
+body.compact .screen .menu-actions { margin-top: 0; padding-top: 6px; }
+body.compact .ask-note { font-size: 0.95rem; }
+body.compact .toggles { font-size: 0.95rem; gap: 4px 12px; }
+body.compact .stack + .toggles { margin-top: 8px; }
 body.compact .btn { font-size: 1.12rem; padding: 0.42em 0.9em 0.38em; }
 body.compact .seg button { font-size: 0.98rem; padding: 0.36em 0.66em 0.32em; }
+@media (max-width: 720px) { body.compact #menu .menu-actions { gap: 6px; } body.compact #menu .menu-actions .btn { font-size: 0.9rem; padding: 0.52em 0.5em 0.48em; } }
 body.compact .rules li { font-size: 1rem; margin-bottom: 0.35em; }
 body.compact .screen h2 { font-size: 1.6rem; }
 body.compact .over-card { grid-template-columns: 110px minmax(0, 1fr); }
 body.compact #winnerImg { width: 100px; height: 100px; }
 .load-bar { margin: 10px auto 2px; width: 180px; height: 10px; border: 2px solid var(--ink); border-radius: 999px; overflow: hidden; background: var(--paper-2); }
 .load-bar i { display: block; height: 100%; width: 0; background: var(--leaf); transition: width 0.25s ease; }
-.resume-box { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 10px 0 2px; padding: 8px 10px; border: 2px solid var(--ink); border-radius: 14px 10px 16px 9px; background: var(--paper-2); }
+.resume-box { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 2px 0 12px; padding: 8px 10px; border: 2px solid var(--ink); border-radius: 14px 10px 16px 9px; background: var(--paper-2); }
 .resume-box p { margin: 0; flex: 1 1 170px; font-size: 1.02rem; line-height: 1.15; }
 #tip {
   position: fixed; z-index: 46; left: 0; top: 0; max-width: min(320px, 72vw);
@@ -448,16 +460,25 @@ body.compact .lock-hint { margin: -2px 0 4px; font-size: 0.92rem; }
 .reward-list li.got .rw-at { background: var(--mustard); color: #3a2a20; }
 .reward-list em { font-style: normal; color: var(--muted); margin-left: auto; white-space: nowrap; }
 .over-extra p { margin: 4px 0; font-size: 1.06rem; }
-.over-extra .new-stk { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+.over-extra .new-stk { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-top: 4px; }
+body.side .over-extra .new-stk { justify-content: flex-start; }
 .over-extra .new-stk img { width: 50px; height: 50px; display: block; }
 body.side .album-card { max-width: 900px; }
 body.compact .sticker-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
 body.compact .stk { flex-direction: column; text-align: center; padding: 4px; gap: 2px; }
 body.compact .stk img { width: 42px; height: 42px; }
-body.compact .stk figcaption span { display: none; }
+body.compact .stk figcaption span { font-size: 0.84rem; line-height: 1.05; }
 body.compact #toast { top: calc(env(safe-area-inset-top, 0px) + 10px); }
 body.compact #toast img { width: 40px; height: 40px; }
 body.compact .over-extra p { font-size: 0.96rem; margin: 2px 0; }
+.nojs { position: fixed; inset: 0; z-index: 60; margin: 0; padding: 24px; display: grid; place-content: center; text-align: center; font-size: 1.4rem; background: var(--bg); }
+/* high contrast mode throws our backgrounds away, so whatever is chosen, ticked or active needs a system colour */
+@media (forced-colors: active) {
+  .tog input:checked + span::before { forced-color-adjust: none; background: Highlight; border-color: CanvasText; box-shadow: inset 0 0 0 3px Canvas; }
+  .seg button[aria-pressed="true"], .pick button[aria-pressed="true"], .icon-btn[aria-pressed="true"], .reward-list li.got .rw-at { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: CanvasText; }
+  .chip.active { outline: 3px solid Highlight; outline-offset: 2px; }
+  .load-bar i, .btn.dot::after { forced-color-adjust: none; background: Highlight; }
+}
 @media (prefers-reduced-motion: reduce) { .phone-rot, body.side #rollBtn.ready { animation: none; } }
 @media (prefers-reduced-motion: reduce) {
   #rollBtn.ready, .leaf-spin { animation: none; }
@@ -466,13 +487,14 @@ body.compact .over-extra p { font-size: 0.96rem; margin: 2px 0; }
 </style>
 </head>
 <body>
+<main id="game">
 <canvas id="scene" role="img" aria-label="Papan ular tangga tiga dimensi bergaya buku cerita"></canvas>
 <div id="veil" aria-hidden="true"></div>
 
 <div id="hud" hidden>
   <div id="chips" role="list" aria-label="Pemain dan posisinya"></div>
   <div class="hud-btns">
-    <button type="button" class="icon-btn" id="camBtn" aria-label="Lihat seluruh papan" aria-pressed="true">
+    <button type="button" class="icon-btn" id="camBtn" aria-label="Seluruh papan" aria-pressed="false">
       <svg class="i-map" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M3.6 6.6l5.1-2.1 6.7 2.2 5-2.1c.2 4.4.2 8.8 0 13.1l-5 2.1-6.7-2.2-5.1 2.1c-.3-4.4-.3-8.8 0-13.1z"/>
         <path d="M8.7 4.6c-.2 4.3-.2 8.7.1 13M15.4 6.8c.3 4.3.3 8.6 0 12.9"/>
@@ -483,7 +505,7 @@ body.compact .over-extra p { font-size: 0.96rem; margin: 2px 0; }
         <circle cx="8" cy="12.1" r="1.5"/>
       </svg>
     </button>
-    <button type="button" class="icon-btn" id="soundBtn" aria-label="Matikan suara" aria-pressed="true">
+    <button type="button" class="icon-btn" id="soundBtn" aria-label="Suara" aria-pressed="true">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M4.2 9.3c1.6-.1 2.6-.2 3.6-.3l4.4-4.1c.3 4.6.3 9.6.1 14.2L7.9 15c-1.1-.1-2.4-.1-3.7-.2-.3-1.9-.3-3.6 0-5.5z"/>
         <path class="wave" d="M15.6 9.2c1 1.6 1 4 .1 5.6M18.2 6.9c2 2.9 2 7.4 0 10.3"/>
@@ -502,8 +524,9 @@ body.compact .over-extra p { font-size: 0.96rem; margin: 2px 0; }
 <div id="dicePop" aria-hidden="true"></div>
 <div id="toast" aria-hidden="true"></div>
 <div id="tip" role="status" aria-live="polite"></div>
-<p id="live" class="sr" aria-live="polite"></p>
+<div id="live" class="sr" role="log" aria-live="polite" aria-label="Kabar permainan"></div>
 <button type="button" id="rollBtn" hidden><span>KOCOK</span><small id="rollSub">giliranmu</small></button>
+</main>
 
 <section id="loading" class="screen show" aria-live="polite">
   <div class="card">
@@ -524,6 +547,10 @@ body.compact .over-extra p { font-size: 0.96rem; margin: 2px 0; }
       <p class="stats" id="stats"></p>
     </div>
     <div class="menu-right">
+      <div id="resumeBox" class="resume-box" hidden>
+        <p id="resumeText"></p>
+        <button type="button" class="btn teal" id="resumeGameBtn">Lanjutkan permainan</button>
+      </div>
       <div class="field">
         <span class="field-label" id="modeLabel">Lawan</span>
         <div class="seg" role="group" aria-labelledby="modeLabel">
@@ -550,11 +577,8 @@ body.compact .over-extra p { font-size: 0.96rem; margin: 2px 0; }
       </div>
       <p class="lock-hint" id="moodHint" hidden></p>
       <div id="slots" class="slots"></div>
-      <div id="resumeBox" class="resume-box" hidden>
-        <p id="resumeText"></p>
-        <button type="button" class="btn teal" id="resumeGameBtn">Lanjutkan permainan</button>
-      </div>
       <div class="menu-actions">
+        <p class="ask-note" id="startNote" hidden></p>
         <button type="button" class="btn" id="howBtn">Cara Main</button>
         <button type="button" class="btn" id="albumBtn">Buku Stiker</button>
         <button type="button" class="btn primary" id="startBtn">Mulai main</button>
@@ -565,6 +589,7 @@ body.compact .over-extra p { font-size: 0.96rem; margin: 2px 0; }
         <label class="tog"><input type="checkbox" id="optBoil"><span>Efek kertas</span></label>
         <label class="tog"><input type="checkbox" id="optCam"><span>Ikuti bidak</span></label>
         <label class="tog"><input type="checkbox" id="optFast"><span>Main cepat</span></label>
+        <label class="tog" hidden><input type="checkbox" id="optUp"><span>Main tegak</span></label>
       </div>
     </div>
   </div>
@@ -581,7 +606,7 @@ body.compact .over-extra p { font-size: 0.96rem; margin: 2px 0; }
       <li>Siapa pun yang pertama mendarat tepat di 100 jadi juara rimba.</li>
       <li>Kamera ikut di belakang bidak yang sedang jalan. Tombol peta di pojok kanan atas menampilkan seluruh papan. Geser layar untuk melihat sekeliling, cubit atau gulir untuk zoom.</li>
     </ul>
-    <button type="button" class="btn primary" id="howClose">Siap!</button>
+    <div class="menu-actions"><button type="button" class="btn primary" id="howClose">Siap!</button></div>
   </div>
 </section>
 
@@ -591,6 +616,7 @@ body.compact .over-extra p { font-size: 0.96rem; margin: 2px 0; }
     <div class="stack">
       <button type="button" class="btn primary" id="resumeBtn">Lanjut main</button>
       <button type="button" class="btn" id="restartBtn">Ulang dari awal</button>
+      <p class="ask-note" id="restartNote" hidden></p>
       <button type="button" class="btn" id="menuBtn">Kembali ke menu</button>
     </div>
     <div class="toggles">
@@ -600,11 +626,12 @@ body.compact .over-extra p { font-size: 0.96rem; margin: 2px 0; }
       <label class="tog"><input type="checkbox" id="optCam2"><span>Ikuti bidak</span></label>
       <label class="tog"><input type="checkbox" id="optLow"><span>Grafis hemat</span></label>
       <label class="tog"><input type="checkbox" id="optHaptic"><span>Getar</span></label>
+      <label class="tog" hidden><input type="checkbox" id="optUp2"><span>Main tegak</span></label>
     </div>
   </div>
 </section>
 
-<section id="over" class="screen" role="dialog" aria-modal="true" aria-labelledby="winnerTitle">
+<section id="over" class="screen" role="dialog" aria-modal="true" aria-labelledby="winnerTitle" aria-describedby="standings overExtra" tabindex="-1">
   <div class="card over-card">
     <img id="winnerImg" alt="">
     <h2 id="winnerTitle">Juara!</h2>
@@ -654,9 +681,26 @@ body.compact .over-extra p { font-size: 0.96rem; margin: 2px 0; }
     <button type="button" class="btn primary" id="reloadBtn" hidden>Muat ulang</button>
   </div>
 </section>
+<noscript><p class="nojs">Ular Tangga Rimba butuh JavaScript. Nyalakan dulu, lalu muat ulang halaman ini.</p></noscript>
 
-<script type="module">
-import * as THREE from 'three';
+<script>
+// a board that cannot be fetched says so and offers to try again, instead of "Menyiapkan rimba…" for ever
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  window.rimbaGagal = function (pesan) {
+    if (!$('loading').classList.contains('show')) return;
+    $('loading').classList.remove('show');
+    $('fatalText').textContent = pesan;
+    $('reloadBtn').hidden = false;
+    $('fatal').classList.add('show');
+    $('reloadBtn').focus();
+  };
+  $('reloadBtn').addEventListener('click', function () { location.reload(); });
+  setTimeout(function () { if (!$('loadBar').style.width) window.rimbaGagal('Berkas permainannya lama sekali diunduh. Koneksimu mungkin sedang lambat. Coba muat ulang.'); }, 30000);
+})();
+</script>
+<script type="module" onerror="rimbaGagal('Berkas permainannya gagal diunduh. Periksa koneksimu, lalu coba lagi.')">
+import * as THREE from '/vendor/three@0.160.0/three.module.min.js'; // by address: an import map would leave Safari 16.3 and older on the loading screen
 
 // =====================================================================
 // 1. LOGIC CORE: pure rules. No DOM, no three.js, no randomness of its own.
@@ -5028,6 +5072,10 @@ const Fun = {
     this.toastQ.push({ img, title, text });
     if (!this.toastBusy) this.nextToast();
   },
+  hushToasts() { // the result card lists every new sticker and prize itself
+    this.toastQ.length = 0;
+    UI.toast.classList.remove('show');
+  },
   nextToast() {
     const it = this.toastQ.shift();
     if (!it) { this.toastBusy = false; return; }
@@ -5104,8 +5152,9 @@ const Fun = {
     const add = txt => { const p = document.createElement('p'); p.textContent = txt; box.appendChild(p); };
     if (G.fruitsHuman) add(`Buah emas terkumpul: ${G.fruitsHuman}. Total ${Album.fruits}.`);
     if (G.record) add(`Rekor baru! Menang dalam ${Album.bestTurns} kocokan.`);
+    for (const r of G.newRewards) add(`Hadiah baru: ${r.name}.`);
     const next = REWARDS.find(r => (Album.fruits || 0) < r.at);
-    if (next) add(`${next.at - (Album.fruits || 0)} buah lagi untuk ${next.name.charAt(0).toLowerCase() + next.name.slice(1)}.`);
+    if (next) add(`${next.at - (Album.fruits || 0)} buah lagi sampai hadiah berikutnya: ${next.name}.`);
     const fresh = Array.from(new Set(G.newStickers));
     if (fresh.length) {
       const row = document.createElement('div');
@@ -5448,8 +5497,8 @@ const UX = {
       saveSettings();
       if (Settings.haptic) buzz(15);
     });
-    document.getElementById('reloadBtn').addEventListener('click', () => location.reload());
-    document.getElementById('uprightBtn').addEventListener('click', () => { Settings.upright = true; saveSettings(); updateLayoutMode(); });
+    document.getElementById('uprightBtn').addEventListener('click', () => setUpright(true));
+    for (const id of ['optUp', 'optUp2']) document.getElementById(id).addEventListener('change', e => setUpright(e.target.checked));
     document.getElementById('tip').addEventListener('click', () => Tips.hide());
     canvasEl.addEventListener('webglcontextlost', e => {
       e.preventDefault();
@@ -5457,6 +5506,11 @@ const UX = {
       document.getElementById('fatalText').textContent = 'Layar grafis sempat terputus. Muat ulang untuk melanjutkan; permainanmu sudah tersimpan.';
       document.getElementById('reloadBtn').hidden = false;
       showScreen(UI.fatal, true);
+    });
+    canvasEl.addEventListener('webglcontextrestored', () => { // the board is back by itself, so the message goes away again
+      showScreen(UI.fatal, false);
+      if (Game.running) setPaused(true); else Game.paused = false;
+      wake();
     });
   },
 };
@@ -5513,14 +5567,14 @@ function showScreen(el, on) {
   el.classList.toggle('show', on);
   // only the topmost screen can be clicked, tabbed into or read; the live regions stay audible
   const top = topScreen();
-  for (const n of document.body.children) if (n.matches('canvas, #hud, #rollBtn, .screen')) n.inert = !!top && n !== top;
+  for (const n of document.querySelectorAll('#scene, #hud, #rollBtn, .screen')) n.inert = !!top && n !== top;
   if (on === was) return;
   const from = on ? null : cameFrom.get(el);
   setTimeout(() => {
     if (canFocus(document.activeElement) && document.activeElement.tagName === 'BUTTON' && !on) return; // something else already took it
     const s = topScreen();
     if (from && canFocus(from)) focusOn(from);
-    else if (s) { const b = s.querySelector('.btn.primary') || s.querySelector('button'); if (canFocus(b)) focusOn(b); }
+    else if (s) { const b = s === UI.over ? s : s.querySelector('.btn.primary') || s.querySelector('button'); if (canFocus(b)) focusOn(b); }
     else if (canFocus(UI.roll)) focusOn(UI.roll);
   }, 40);
 }
@@ -5537,15 +5591,20 @@ function banner(text, ms = 1500) {
   clearTimeout(bannerTimer);
   bannerTimer = setTimeout(() => UI.banner.classList.remove('show'), ms);
 }
-function announce(text) { UI.live.textContent = text; }
+function announce(text) { // a line of its own for every message, so that a quick second one does not swallow the first
+  const p = document.createElement('p');
+  p.textContent = text;
+  UI.live.appendChild(p);
+  while (UI.live.childElementCount > 6) UI.live.firstElementChild.remove();
+}
 let bubbleTimer = 0;
-function say(text, sec = 2.4, speaker = 'kancil') {
+function say(text, sec = 2.4, speaker = 'kancil', aloud = true) {
   UI.bubbleText.textContent = text;
   if (UI.bubbleImg && PORTRAITS[speaker]) UI.bubbleImg.src = PORTRAITS[speaker];
   UI.bubble.classList.add('show');
   clearTimeout(bubbleTimer);
   bubbleTimer = setTimeout(() => UI.bubble.classList.remove('show'), sec * 1000);
-  announce(text);
+  if (aloud) announce(text);
   placeBubble();
 }
 function hideBubble() { clearTimeout(bubbleTimer); UI.bubble.classList.remove('show'); }
@@ -5646,7 +5705,12 @@ const Hud = {
     });
     this.syncAll();
   },
-  setActive(i) { Array.from(UI.chips.children).forEach((c, k) => c.classList.toggle('active', k === i)); },
+  setActive(i) {
+    Array.from(UI.chips.children).forEach((c, k) => {
+      c.classList.toggle('active', k === i);
+      if (k === i) c.setAttribute('aria-current', 'true'); else c.removeAttribute('aria-current');
+    });
+  },
   setPos(i, n) {
     const c = UI.chips.children[i];
     if (!c) return;
@@ -5670,13 +5734,22 @@ function buildTitle() {
   title.innerHTML = '';
   const rot = [-5, 3, -2, 6, 0, -3, 4, -6, 2, -2, 4];
   const dy = [0, -3, 2, -2, 0, 3, -1, 2, -3, 1, 0];
-  'ular tangga'.split('').forEach((ch, i) => {
-    const s = document.createElement('span');
-    s.setAttribute('aria-hidden', 'true');
-    if (ch === ' ') s.className = 'gap';
-    else { s.className = 'ch'; s.textContent = ch; s.style.transform = `translateY(${dy[i]}px) rotate(${rot[i]}deg)`; }
-    title.appendChild(s);
-  });
+  let i = 0;
+  for (const word of ['ular', 'tangga']) {
+    const w = document.createElement('span');
+    w.className = 'wd';
+    w.setAttribute('aria-hidden', 'true');
+    for (const ch of word) {
+      const s = document.createElement('span');
+      s.className = 'ch';
+      s.textContent = ch;
+      s.style.transform = `translateY(${dy[i]}px) rotate(${rot[i]}deg)`;
+      w.appendChild(s);
+      i++;
+    }
+    title.appendChild(w);
+    i++; // the space between the words
+  }
 }
 function renderStats() {
   const el = $('stats');
@@ -5686,6 +5759,7 @@ function renderStats() {
   el.textContent = `Sudah ${Stats.played} kali main.` + (bestA ? ` Paling sering juara: ${ANIMALS[bestA].name} (${bestN} kali).` : '');
 }
 function renderMenu() {
+  startCalm();
   for (const b of UI.menu.querySelectorAll('[data-mode]')) b.setAttribute('aria-pressed', String(b.dataset.mode === Setup.mode));
   for (const b of UI.menu.querySelectorAll('[data-n]')) b.setAttribute('aria-pressed', String(+b.dataset.n === Setup.count));
   const slots = $('slots');
@@ -5751,25 +5825,54 @@ function applySettings() {
   const pairs = { sound: ['optSound', 'optSound2'], music: ['optMusic', 'optMusic2'], boil: ['optBoil', 'optBoil2'], cinematic: ['optCam', 'optCam2'], fast: ['optFast'] };
   for (const [key, ids] of Object.entries(pairs)) for (const id of ids) { const el = $(id); if (el) el.checked = Settings[key]; }
   const sb = $('soundBtn');
-  sb.setAttribute('aria-pressed', String(Settings.sound));
-  sb.setAttribute('aria-label', Settings.sound ? 'Matikan suara' : 'Nyalakan suara');
+  sb.setAttribute('aria-pressed', String(Settings.sound)); // the names stay "Suara" and "Seluruh papan", only the state changes
+  sb.title = Settings.sound ? 'Matikan suara' : 'Nyalakan suara';
   sb.querySelector('.wave').style.display = Settings.sound ? '' : 'none';
   sb.querySelector('.mute').style.display = Settings.sound ? 'none' : '';
   const cb = $('camBtn');
-  cb.setAttribute('aria-pressed', String(Settings.cinematic));
-  cb.setAttribute('aria-label', Settings.cinematic ? 'Lihat seluruh papan' : 'Ikuti bidak dari dekat');
-  cb.title = cb.getAttribute('aria-label');
+  cb.setAttribute('aria-pressed', String(!Settings.cinematic));
+  cb.title = Settings.cinematic ? 'Lihat seluruh papan' : 'Ikuti bidak dari dekat';
   cb.classList.toggle('map', !Settings.cinematic);
+  for (const id of ['optUp', 'optUp2']) { // only a phone or tablet can be held upright
+    $(id).checked = Settings.upright;
+    $(id).closest('.tog').hidden = !IS_COARSE;
+  }
+  wake();
 }
+// Losing a game takes two taps: the first one asks, a second one within six seconds does it.
+function askFirst(btn, note, yes, why, needed, run) {
+  const text = btn.textContent;
+  let tm = 0;
+  const off = () => {
+    clearTimeout(tm);
+    tm = 0;
+    btn.classList.remove('ask');
+    btn.textContent = text;
+    note.hidden = true;
+  };
+  btn.addEventListener('click', () => {
+    Sound.ensure();
+    Sound.click();
+    if (tm || !needed()) { off(); run(); return; }
+    btn.classList.add('ask');
+    btn.textContent = yes;
+    note.textContent = why;
+    note.hidden = false;
+    announce(why);
+    tm = setTimeout(off, 6000);
+  });
+  return off;
+}
+let startCalm = () => {}, restartCalm = () => {}; // take the question back
 function initUI() {
   buildTitle();
   UI.menu.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => { Setup.mode = b.dataset.mode; Sound.ensure(); Sound.click(); saveSetup(); renderMenu(); }));
   UI.menu.querySelectorAll('[data-n]').forEach(b => b.addEventListener('click', () => { Setup.count = +b.dataset.n; Sound.ensure(); Sound.click(); saveSetup(); renderMenu(); }));
-  $('startBtn').addEventListener('click', () => { Sound.ensure(); Sound.click(); startGame(); });
+  startCalm = askFirst($('startBtn'), $('startNote'), 'Ya, mulai baru', 'Permainan yang tersimpan akan hilang. Ketuk lagi untuk mulai baru.', () => !!SaveGame.read(), () => startGame());
   $('howBtn').addEventListener('click', () => { Sound.ensure(); Sound.click(); showScreen(UI.how, true); });
   $('howClose').addEventListener('click', () => { Sound.click(); showScreen(UI.how, false); });
   $('resumeBtn').addEventListener('click', () => setPaused(false));
-  $('restartBtn').addEventListener('click', () => { setPaused(false); startGame(true); });
+  restartCalm = askFirst($('restartBtn'), $('restartNote'), 'Ya, ulang dari awal', 'Semua bidak kembali ke garis awal. Ketuk lagi untuk mengulang.', () => Game.state && Game.state.players.some(p => p.pos > 0), () => { setPaused(false); startGame(true); });
   $('menuBtn').addEventListener('click', () => { setPaused(false); toMenu(); });
   $('againBtn').addEventListener('click', () => { Sound.click(); startGame(true); });
   $('overMenuBtn').addEventListener('click', () => { Sound.click(); toMenu(); });
@@ -5906,6 +6009,8 @@ function toMenu() {
 function setPaused(on) {
   if (on && !Game.running) return;
   Game.paused = on;
+  wake();
+  restartCalm();
   showScreen(UI.pause, on);
   if (on) Sound.suspend(); else Sound.resume();
 }
@@ -5928,8 +6033,9 @@ function beginTurn() {
     setRoll(true, Game.mode === 'bot' ? 'giliranmu' : `${p.name}, giliranmu`);
     const tipShown = Tips.onHumanTurn();
     banner(Game.mode === 'bot' ? `Giliranmu, ${p.name}!` : `Giliran ${p.name}!`);
+    announce(Game.mode === 'bot' ? 'Giliranmu.' : `Giliran ${p.name}.`);
     if (near) say(pick(LINES.near));
-    else if (!tipShown && Math.random() < 0.25) say(pick(LINES.you));
+    else if (!tipShown && Math.random() < 0.25) say(pick(LINES.you), 2.4, 'kancil', false);
   }
 }
 async function doRoll() {
@@ -5949,6 +6055,8 @@ async function doRoll() {
   SaveGame.end();
   Game.busy = false;
   Hud.syncAll();
+  const who = Game.state.players[events[0].player];
+  if (Game.state.winner === null) announce(`${who.name} sekarang di kotak ${who.pos}.`);
   if (Game.state.winner !== null) finishGame();
   else beginTurn();
 }
@@ -5961,6 +6069,7 @@ function finishGame() {
   Stats.wins[w.animal] = (Stats.wins[w.animal] || 0) + 1;
   Store.set('ut.stats', Stats);
   Fun.onGameEnd();
+  Fun.hushToasts();
   $('winnerImg').src = PORTRAITS[w.animal] || '';
   $('winnerImg').alt = w.name;
   $('winnerTitle').textContent = Game.mode === 'bot' && !w.bot ? `Kamu menang, ${w.name}!` : `${w.name} menang!`;
@@ -6030,6 +6139,7 @@ function makePortraits() {
   rt.dispose();
 }
 function applyTheme() {
+  wake();
   const cs = getComputedStyle(document.documentElement);
   const bg = cs.getPropertyValue('--bg').trim() || '#efe3c6';
   const ink = cs.getPropertyValue('--ink').trim() || PAL.ink;
@@ -6047,6 +6157,13 @@ function updateLayoutMode() {
   if (hint && Game.running && !Game.paused) setPaused(true);
   if (hint !== UI.rotate.classList.contains('show')) showScreen(UI.rotate, hint);
 }
+function setUpright(on) {
+  Settings.upright = on;
+  saveSettings();
+  applySettings();
+  if (on) { try { screen.orientation.unlock(); } catch (e) { /* not locked, or not available */ } }
+  updateLayoutMode();
+}
 // On phones, ask for fullscreen and a landscape lock when the game starts (ignored where not allowed).
 function tryLandscapeLock() {
   if (!IS_COARSE || Settings.upright) return;
@@ -6060,6 +6177,7 @@ function tryLandscapeLock() {
   } catch (e) { /* not available inside this frame */ }
 }
 function onResize() {
+  wake();
   const w = window.innerWidth, h = window.innerHeight;
   const dpr = Math.min(window.devicePixelRatio || 1, Quality.cap());
   renderer.setPixelRatio(dpr);
@@ -6155,6 +6273,7 @@ function bindInput() {
   window.addEventListener('pointerdown', () => byPointer(true), true);
   window.addEventListener('keydown', () => byPointer(false), true);
   window.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return; // those belong to the browser
     Sound.ensure();
     if (e.key === 'Escape') {
       if (UI.how.classList.contains('show')) { showScreen(UI.how, false); return; }
@@ -6178,6 +6297,7 @@ function bindInput() {
     if ((e.key === ' ' || e.key === 'Enter') && canHumanRoll()) { e.preventDefault(); doRoll(); }
   });
   document.addEventListener('visibilitychange', () => {
+    wake();
     if (document.hidden) { Sound.suspend(); if (Game.running && !Game.paused) setPaused(true); } else if (!Game.paused) Sound.resume();
   });
   window.addEventListener('resize', onResize);
@@ -6189,13 +6309,15 @@ function bindInput() {
   new MutationObserver(applyTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 }
 
-let lastNow = 0, wallT = 0;
+let lastNow = 0, wallT = 0, awakeUntil = 0;
+function wake() { awakeUntil = wallT + 3.5; } // long enough for the camera and a change of mood to settle
 const _gp = new THREE.Vector3();
 function loop(now) {
   requestAnimationFrame(loop);
   const dt = Math.min(0.05, Math.max(0, (now - lastNow) / 1000));
   lastNow = now;
   wallT += dt;
+  if (Game.paused && wallT > awakeUntil) return; // nothing moves while the game is paused, so nothing needs drawing
   const adt = Game.paused ? 0 : dt * Game.speed * (Game.boost || 1);
   animClock += adt;
   if (adt > 0) stepTweens();
@@ -6296,10 +6418,10 @@ boot().catch(err => {
   console.error('Ular Tangga: gagal menyiapkan papan', err);
   showScreen(UI.loading, false);
   $('fatalText').textContent = 'Ada yang salah saat menyiapkan papan. Muat ulang halaman ini untuk mencoba lagi.';
+  $('reloadBtn').hidden = false;
   showScreen(UI.fatal, true);
 });
 </script>
-<noscript><p style="padding:24px;font-family:sans-serif">Aktifkan JavaScript untuk bermain Ular Tangga Rimba.</p></noscript>
 <script>
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(() => {}); });
