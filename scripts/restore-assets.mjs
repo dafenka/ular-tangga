@@ -1,4 +1,4 @@
-// Ikon dan gambar pratinjau disimpan base64 di assets-src/ karena jalur unggah
+// Ikon, huruf, dan gambar pratinjau disimpan base64 di assets-src/ karena jalur unggah
 // sumber yang dipakai untuk repo ini hanya menerima berkas teks. Jalankan skrip
 // ini sekali setelah mengkloning repo untuk mengembalikan berkas aslinya ke
 // public/ sebelum deploy:

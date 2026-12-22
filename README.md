@@ -12,25 +12,27 @@ public/                  semua yang di-deploy
   manifest.webmanifest   supaya bisa dipasang di HP (layar penuh, mendatar)
   sw.js                  service worker: tetap bisa main offline setelah kunjungan pertama
   _headers               aturan header dan cache untuk Cloudflare Pages
-  favicon.svg, icons/    ikon situs dan aplikasi
-  og-image.png           gambar pratinjau saat tautan dibagikan
+  favicon.svg, favicon.ico, icons/   ikon situs dan aplikasi
+  fonts/                 huruf Gaegu yang di-host sendiri (lisensi SIL OFL)
+  og-image.jpg           gambar pratinjau saat tautan dibagikan
+  404.html               halaman untuk alamat yang tidak ada
   robots.txt, sitemap.xml
   vendor/three@0.160.0/  Three.js r160 yang di-host sendiri (lisensi MIT)
 ```
 
 ## Aset biner di repo ini
 
-Berkas PNG (ikon di `public/icons/` dan `public/og-image.png`) tidak disimpan sebagai biner di repo ini, melainkan base64 di folder `assets-src/` — jalur unggah yang dipakai untuk mengisi repo hanya menerima berkas teks. Setelah mengkloning, kembalikan berkas aslinya sekali dengan:
+Ikon di `public/icons/`, `public/favicon.ico`, huruf di `public/fonts/`, dan `public/og-image.jpg` tidak disimpan sebagai biner di repo ini, melainkan base64 di folder `assets-src/` — jalur unggah yang dipakai untuk mengisi repo hanya menerima berkas teks. Setelah mengkloning, kembalikan berkas aslinya sekali dengan:
 
 ```bash
 node scripts/restore-assets.mjs
 ```
 
-Situs yang live menyajikan berkas PNG asli; penyimpanan base64 ini hanya soal repo.
+Situs yang live menyajikan berkas aslinya; penyimpanan base64 ini hanya soal repo.
 
 ## Coba di komputer sendiri
 
-Jalankan salah satu perintah ini dari folder repository:
+Jalankan dulu `node scripts/restore-assets.mjs`, lalu salah satu perintah ini dari folder repository:
 
 ```
 npx serve public
@@ -59,11 +61,13 @@ git push -u origin main
 1. Di dasbor Cloudflare, buka **Workers & Pages**, buat proyek **Pages** baru, lalu hubungkan ke repository GitHub tadi.
 2. Pengaturan build:
    - Framework preset: **None**
-   - Build command: **kosongkan**
+   - Build command: **`node scripts/restore-assets.mjs`** (mengembalikan ikon, huruf, dan gambar pratinjau)
    - Build output directory: **`public`**
 3. Simpan dan deploy. Situs langsung tersedia di alamat `nama-proyek.pages.dev`.
 
-Setiap commit baru ke branch `main` akan di-deploy ulang otomatis. Kalau tidak ingin memakai GitHub, pilih opsi upload langsung (Direct Upload) lalu seret folder `public`.
+Setiap commit baru ke branch `main` akan di-deploy ulang otomatis. Kalau tidak ingin memakai GitHub, jalankan `node scripts/restore-assets.mjs`, lalu pilih opsi upload langsung (Direct Upload) dan seret folder `public`.
+
+Setelah deploy, buka `https://ular-tangga.dafenka.com/_headers`. Kalau isinya tampil, aturan header belum dibaca Cloudflare: ulangi dengan salah satu cara di atas. Kalau yang muncul halaman 404, aturannya sudah berlaku.
 
 ## Pasang domain ular-tangga.dafenka.com
 
@@ -74,10 +78,12 @@ Setiap commit baru ke branch `main` akan di-deploy ulang otomatis. Kalau tidak i
 
 ## Memperbarui game
 
-Ganti `public/index.html`, lalu naikkan `VERSION` di `public/sw.js` (misalnya `ut-v2`) supaya pemain lama langsung mendapat versi terbaru.
+Ganti `public/index.html`. Pemain yang online langsung mendapat versi terbaru. Kalau berkas lain (ikon, huruf, Three.js) ikut berubah, naikkan `VERSION` di `public/sw.js` (misalnya `ut-v3`).
+
+Tes mandiri aturan main tampil di konsol saat dibuka di localhost, atau di situs live dengan menambahkan `?tes` di alamatnya.
 
 ## Catatan
 
-- Font Gaegu dimuat dari Google Fonts. Kalau gagal dimuat, game memakai font cadangan.
+- Huruf Gaegu disajikan dari situs sendiri (`public/fonts/`, lisensi SIL OFL). Kalau gagal dimuat, game memakai huruf cadangan.
 - Kemajuan pemain (stiker, buah emas, rekor, permainan yang belum selesai) tersimpan di browser masing-masing pemain.
 - Three.js © three.js authors, lisensi MIT (lihat `public/vendor/three@0.160.0/LICENSE`).
